@@ -239,6 +239,12 @@ const navGroups: NavGroup[] = [
         labelEn: 'Accounts & Cash',
         icon: Wallet,
       },
+      {
+        href: '/shareholders',
+        labelAr: 'الشركاء ورأس المال',
+        labelEn: 'Shareholders & Capital',
+        icon: Users,
+      },
     ],
   },
   {

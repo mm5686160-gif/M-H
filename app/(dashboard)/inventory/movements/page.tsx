@@ -18,6 +18,7 @@ import {
   Calendar,
   Layers,
   FileText,
+  Plus,
 } from 'lucide-react';
 import { useI18n } from '@/lib/i18n/context';
 import { Button } from '@/components/ui/button';
@@ -109,10 +110,24 @@ export default function StockMovementsPage() {
           </p>
         </div>
 
-        <Button variant="outline" size="sm" onClick={fetchMovements} className="gap-2">
-          <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
-          {isRTL ? 'تحديث السجل' : 'Refresh'}
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button asChild size="sm" className="gap-1.5">
+            <Link href="/inventory/adjustments/new">
+              <Plus className="w-4 h-4" />
+              {isRTL ? 'تسوية مخزون جديدة' : 'New Adjustment'}
+            </Link>
+          </Button>
+          <Button asChild variant="outline" size="sm" className="gap-1.5">
+            <Link href="/inventory/transfers/new">
+              <Plus className="w-4 h-4" />
+              {isRTL ? 'تحويل جديد' : 'New Transfer'}
+            </Link>
+          </Button>
+          <Button variant="outline" size="sm" onClick={fetchMovements} className="gap-2">
+            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
+            {isRTL ? 'تحديث السجل' : 'Refresh'}
+          </Button>
+        </div>
       </div>
 
       {/* Filters Bar */}

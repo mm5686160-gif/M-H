@@ -1,7 +1,9 @@
 'use client';
 
-import React from 'react';
-import { Menu, Search, Bell, Sun, Moon, Globe, User } from 'lucide-react';
+import React, { useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { Menu, Search, Bell, Sun, Moon, Globe } from 'lucide-react';
 import { useI18n } from '@/lib/i18n/context';
 import { useTheme } from 'next-themes';
 import { useSidebar } from './sidebar';
@@ -18,9 +20,18 @@ import {
 import { signOut } from 'next-auth/react';
 
 export function Topbar({ user }: { user?: any }) {
-  const { locale, setLocale, isRTL, t } = useI18n();
+  const router = useRouter();
+  const { locale, setLocale } = useI18n();
   const { theme, setTheme } = useTheme();
   const { setIsMobileOpen } = useSidebar();
+  const [quickQuery, setQuickQuery] = useState('');
+
+  const handleQuickSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = quickQuery.trim();
+    if (!q) return;
+    router.push(`/products?q=${encodeURIComponent(q)}`);
+  };
 
   return (
     <header className="sticky top-0 z-20 flex h-16 w-full items-center justify-between border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -37,17 +48,19 @@ export function Topbar({ user }: { user?: any }) {
         </Button>
 
         {/* Global Search Bar */}
-        <div className="relative w-full hidden sm:block">
+        <form onSubmit={handleQuickSearch} className="relative w-full hidden sm:block">
           <Search className="absolute top-2.5 h-4 w-4 text-muted-foreground rtl:right-3 ltr:left-3" />
           <Input
+            value={quickQuery}
+            onChange={(e) => setQuickQuery(e.target.value)}
             placeholder={
               locale === 'ar'
-                ? 'بحث سريع (رقم المحمل، كود الصنف، العميل، الفاتورة)...'
-                : 'Quick search (bearing #, SKU, customer, invoice)...'
+                ? 'بحث سريع (رقم المحمل، كود الصنف SKU، الاسم)...'
+                : 'Quick search (bearing #, SKU, product name)...'
             }
             className="w-full bg-muted/40 rtl:pr-9 ltr:pl-9 text-xs sm:text-sm h-9 rounded-lg"
           />
-        </div>
+        </form>
       </div>
 
       {/* Right side: Actions */}
@@ -79,18 +92,17 @@ export function Topbar({ user }: { user?: any }) {
           )}
         </Button>
 
-        {/* Notifications */}
+        {/* Alerts shortcut */}
         <Button
+          asChild
           variant="ghost"
           size="icon"
           className="relative h-8 w-8 text-muted-foreground hover:text-foreground"
-          title="التنبيهات"
+          title={locale === 'ar' ? 'تنبيهات المخزون' : 'Reorder Alerts'}
         >
-          <Bell className="h-4 w-4" />
-          <span className="absolute top-1 rtl:left-1 ltr:right-1 flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
-          </span>
+          <Link href="/inventory/alerts">
+            <Bell className="h-4 w-4" />
+          </Link>
         </Button>
 
         {/* User Dropdown */}
@@ -116,15 +128,15 @@ export function Topbar({ user }: { user?: any }) {
               <div className="flex flex-col space-y-1">
                 <p className="text-sm font-medium leading-none">{user?.name || 'مستخدم'}</p>
                 <p className="text-xs text-muted-foreground leading-none">
-                  {user?.email || 'user@erp.local'}
+                  {user?.email || ''}
                 </p>
               </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
-              <a href="/settings" className="cursor-pointer">
-                {locale === 'ar' ? 'الإعدادات الشخصية' : 'Profile Settings'}
-              </a>
+              <Link href="/settings" className="cursor-pointer">
+                {locale === 'ar' ? 'الإعدادات والصلاحيات' : 'Settings'}
+              </Link>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem

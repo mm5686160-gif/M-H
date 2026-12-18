@@ -83,7 +83,7 @@ export function allocateLandedCostByWeight(
   return itemShare.dividedBy(qty);
 }
 
-// Exchange gain/loss
+// Exchange gain/loss (same foreign currency settled against base currency)
 export function calculateExchangeGainLoss(
   invoiceRate: Decimal | number | string,
   paymentRate: Decimal | number | string,
@@ -92,7 +92,66 @@ export function calculateExchangeGainLoss(
   const invRate = new Decimal(invoiceRate.toString());
   const payRate = new Decimal(paymentRate.toString());
   const amt = new Decimal(amountForeign.toString());
-  return invRate.minus(payRate).times(amt);
+  return invRate.minus(payRate).times(amt).toDecimalPlaces(4, Decimal.ROUND_HALF_UP);
+}
+
+// Cross-currency settlement helper: calculates settled PO foreign amount & FX gain/loss
+export function calculateCrossCurrencySettlement(params: {
+  poCurrency: string;
+  poRateToBase: Decimal | number | string;
+  paymentCurrency: string;
+  paymentAmount: Decimal | number | string;
+  paymentRateToBase: Decimal | number | string;
+  baseCurrency: string;
+  poSettlementRateToBase?: Decimal | number | string;
+}): {
+  amountBase: Decimal;
+  settledPoForeign: Decimal;
+  exchangeGainLoss: Decimal;
+  payableSettledBase: Decimal;
+} {
+  const poRate = new Decimal(params.poRateToBase.toString());
+  const payAmt = new Decimal(params.paymentAmount.toString());
+  const payRate =
+    params.paymentCurrency === params.baseCurrency
+      ? new Decimal(1)
+      : new Decimal(params.paymentRateToBase.toString());
+
+  const amountBase = payAmt.times(payRate).toDecimalPlaces(4, Decimal.ROUND_HALF_UP);
+
+  if (params.paymentCurrency === params.poCurrency) {
+    const exchangeGainLoss = calculateExchangeGainLoss(poRate, payRate, payAmt);
+    const payableSettledBase = amountBase.plus(exchangeGainLoss).toDecimalPlaces(4, Decimal.ROUND_HALF_UP);
+    return {
+      amountBase,
+      settledPoForeign: payAmt,
+      exchangeGainLoss,
+      payableSettledBase,
+    };
+  }
+
+  // Payment is in a different currency from the PO (e.g. paying a USD PO in base currency or EUR)
+  const effectivePoSettleRate = params.poSettlementRateToBase
+    ? new Decimal(params.poSettlementRateToBase.toString())
+    : poRate;
+
+  const settledPoForeign = effectivePoSettleRate.gt(0)
+    ? amountBase.dividedBy(effectivePoSettleRate).toDecimalPlaces(4, Decimal.ROUND_HALF_UP)
+    : new Decimal(0);
+
+  const exchangeGainLoss = poRate
+    .minus(effectivePoSettleRate)
+    .times(settledPoForeign)
+    .toDecimalPlaces(4, Decimal.ROUND_HALF_UP);
+
+  const payableSettledBase = amountBase.plus(exchangeGainLoss).toDecimalPlaces(4, Decimal.ROUND_HALF_UP);
+
+  return {
+    amountBase,
+    settledPoForeign,
+    exchangeGainLoss,
+    payableSettledBase,
+  };
 }
 
 // Customer aging buckets

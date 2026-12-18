@@ -164,6 +164,8 @@ enum EntityType {
   SETTING
   PRICE_LIST
   EXPENSE_CATEGORY
+  SHAREHOLDER
+  SHAREHOLDER_WITHDRAWAL
 }
 
 // =============================================================================
@@ -1000,8 +1002,9 @@ model FinancialAccount {
   customerPayments CustomerPayment[]
   supplierPayments SupplierPayment[]
   expenses        Expense[]
-  transfersFrom   AccountTransfer[]    @relation("TransferFromAccount")
-  transfersTo     AccountTransfer[]    @relation("TransferToAccount")
+  transfersFrom         AccountTransfer[]       @relation("TransferFromAccount")
+  transfersTo           AccountTransfer[]       @relation("TransferToAccount")
+  shareholderWithdrawals ShareholderWithdrawal[]
 
   @@map("financial_accounts")
 }
@@ -1087,4 +1090,69 @@ model Expense {
   @@index([financialAccountId])
   @@index([expenseDate])
   @@map("expenses")
+}
+
+// =============================================================================
+// SHAREHOLDERS & EQUITY LEDGER
+// =============================================================================
+
+enum ShareholderTransactionType {
+  WITHDRAWAL
+  DISTRIBUTION
+}
+
+enum ShareholderWithdrawalStatus {
+  PENDING
+  APPROVED
+  PAID
+  CANCELLED
+}
+
+model Shareholder {
+  id                 String                  @id @default(cuid())
+  code               String                  @unique
+  nameAr             String                  @db.Text @map("name_ar")
+  nameEn             String                  @db.Text @map("name_en")
+  phone              String?
+  email              String?
+  nationalId         String?                 @map("national_id")
+  contributedCapital Decimal                 @default(0) @db.Decimal(18, 4) @map("contributed_capital")
+  currency           String                  @default("EGP")
+  exchangeRate       Decimal                 @default(1) @db.Decimal(18, 6) @map("exchange_rate")
+  contributedBase    Decimal                 @default(0) @db.Decimal(18, 4) @map("contributed_base")
+  ownershipPct       Decimal                 @default(0) @db.Decimal(7, 4) @map("ownership_pct")
+  isActive           Boolean                 @default(true) @map("is_active")
+  notes              String?                 @db.Text
+  createdAt          DateTime                @default(now()) @map("created_at")
+  updatedAt          DateTime                @updatedAt @map("updated_at")
+  withdrawals        ShareholderWithdrawal[]
+
+  @@index([code])
+  @@map("shareholders")
+}
+
+model ShareholderWithdrawal {
+  id              String                      @id @default(cuid())
+  shareholderId   String                      @map("shareholder_id")
+  type            ShareholderTransactionType  @default(WITHDRAWAL)
+  transactionDate DateTime                    @map("transaction_date")
+  amount          Decimal                     @db.Decimal(18, 4)
+  currency        String                      @default("EGP")
+  exchangeRate    Decimal                     @default(1) @db.Decimal(18, 6) @map("exchange_rate")
+  amountBase      Decimal                     @db.Decimal(18, 4) @map("amount_base")
+  paymentMethod   PaymentMethod               @default(CASH) @map("payment_method")
+  accountId       String?                     @map("account_id")
+  status          ShareholderWithdrawalStatus @default(APPROVED)
+  reference       String?
+  notes           String?                     @db.Text
+  createdBy       String?                     @map("created_by")
+  createdAt       DateTime                    @default(now()) @map("created_at")
+  updatedAt       DateTime                    @updatedAt @map("updated_at")
+  shareholder     Shareholder                 @relation(fields: [shareholderId], references: [id], onDelete: Cascade)
+  account         FinancialAccount?           @relation(fields: [accountId], references: [id])
+
+  @@index([shareholderId])
+  @@index([transactionDate])
+  @@index([status])
+  @@map("shareholder_withdrawals")
 }

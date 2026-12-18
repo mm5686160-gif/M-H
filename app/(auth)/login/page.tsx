@@ -6,13 +6,12 @@ import { signIn } from 'next-auth/react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Eye, EyeOff, Lock, Mail, ShieldAlert, Sparkles } from 'lucide-react';
+import { Eye, EyeOff, Lock, Mail, ShieldAlert } from 'lucide-react';
 import { useI18n } from '@/lib/i18n/context';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 
 const loginSchema = z.object({
   email: z.string().email({ message: 'البريد الإلكتروني غير صحيح' }),
@@ -31,13 +30,12 @@ export default function LoginPage() {
   const {
     register,
     handleSubmit,
-    setValue,
     formState: { errors },
   } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      email: 'owner@erp.local',
-      password: '!Password123',
+      email: '',
+      password: '',
     },
   });
 
@@ -87,12 +85,6 @@ export default function LoginPage() {
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const setDemoUser = (email: string) => {
-    setValue('email', email, { shouldValidate: true, shouldDirty: true, shouldTouch: true });
-    setValue('password', '!Password123', { shouldValidate: true, shouldDirty: true, shouldTouch: true });
-    setErrorMessage(null);
   };
 
   return (
@@ -185,75 +177,6 @@ export default function LoginPage() {
               : 'Sign In'}
           </Button>
         </form>
-
-        {/* Demo Roles Quick Pick */}
-        <div className="pt-2 border-t border-dashed">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1">
-              <Sparkles className="h-3 w-3 text-amber-500" />
-              {locale === 'ar' ? 'حسابات تجريبية سريعة:' : 'Quick Demo Accounts:'}
-            </span>
-            <Badge variant="outline" className="text-[10px]">
-              {locale === 'ar' ? 'كلمة المرور: !Password123' : 'Pass: !Password123'}
-            </Badge>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setDemoUser('owner@erp.local')}
-              className="text-[11px] h-7 px-1.5 justify-start truncate"
-            >
-              👑 {locale === 'ar' ? 'المالك (Owner)' : 'Owner'}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setDemoUser('manager@erp.local')}
-              className="text-[11px] h-7 px-1.5 justify-start truncate"
-            >
-              💼 {locale === 'ar' ? 'المدير' : 'Manager'}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setDemoUser('accountant@erp.local')}
-              className="text-[11px] h-7 px-1.5 justify-start truncate"
-            >
-              📊 {locale === 'ar' ? 'المحاسب' : 'Accountant'}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setDemoUser('salesrep@erp.local')}
-              className="text-[11px] h-7 px-1.5 justify-start truncate"
-            >
-              🤝 {locale === 'ar' ? 'المندوب' : 'Sales Rep'}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setDemoUser('cashier@erp.local')}
-              className="text-[11px] h-7 px-1.5 justify-start truncate"
-            >
-              🧾 {locale === 'ar' ? 'الكاشير' : 'Cashier'}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setDemoUser('warehouse@erp.local')}
-              className="text-[11px] h-7 px-1.5 justify-start truncate"
-            >
-              📦 {locale === 'ar' ? 'أمين المخزن' : 'Warehouse'}
-            </Button>
-          </div>
-        </div>
       </CardContent>
 
       <CardFooter className="flex items-center justify-between border-t p-3 text-xs text-muted-foreground">

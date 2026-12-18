@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { ArrowRight, TrendingUp, TrendingDown, Clock } from 'lucide-react';
+import { ArrowRight, TrendingUp, TrendingDown, Clock, Plus } from 'lucide-react';
+import Link from 'next/link';
 
 interface Account {
   id: string;
@@ -54,14 +55,23 @@ export default function AccountDetailPage() {
 
   return (
     <div className="p-6 space-y-6" dir="rtl">
-      {/* Back */}
-      <button
-        onClick={() => router.back()}
-        className="flex items-center gap-2 text-sm text-gray-500 hover:text-gray-800"
-      >
-        <ArrowRight className="h-4 w-4" />
-        الحسابات
-      </button>
+      {/* Back + Action */}
+      <div className="flex items-center justify-between">
+        <button
+          onClick={() => router.back()}
+          className="flex items-center gap-2 text-sm text-gray-500 hover:text-gray-800"
+        >
+          <ArrowRight className="h-4 w-4" />
+          الحسابات
+        </button>
+        <Link
+          href="/accounts/transfers"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700"
+        >
+          <Plus className="h-4 w-4" />
+          تحويل مالي جديد
+        </Link>
+      </div>
 
       {/* Header */}
       <div className="bg-white rounded-2xl border p-6">

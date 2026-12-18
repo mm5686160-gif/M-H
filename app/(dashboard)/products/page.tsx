@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import {
   Package,
   Plus,
@@ -51,25 +52,32 @@ import { formatEGP } from '@/lib/utils';
 
 export default function ProductsPage() {
   const { locale, t, isRTL } = useI18n();
+  const searchParams = useSearchParams();
+  const initialQ = searchParams.get('q') || '';
 
   const [products, setProducts] = useState<any[]>([]);
   const [categories, setCategories] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(initialQ);
   const [selectedType, setSelectedType] = useState<string>('ALL');
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const [lowStockFilter, setLowStockFilter] = useState(false);
 
   useEffect(() => {
-    fetchProducts();
-    fetchCategories();
-  }, [selectedType, selectedCategory, lowStockFilter]);
+    setSearchQuery(initialQ);
+  }, [initialQ]);
 
-  const fetchProducts = async () => {
+  useEffect(() => {
+    fetchProducts(initialQ);
+    fetchCategories();
+  }, [selectedType, selectedCategory, lowStockFilter, initialQ]);
+
+  const fetchProducts = async (overrideQ?: string) => {
     try {
       setIsLoading(true);
       const params = new URLSearchParams();
-      if (searchQuery) params.set('q', searchQuery);
+      const activeQ = overrideQ !== undefined ? overrideQ : searchQuery;
+      if (activeQ) params.set('q', activeQ);
       if (selectedType !== 'ALL') params.set('type', selectedType);
       if (selectedCategory !== 'ALL') params.set('categoryId', selectedCategory);
       if (lowStockFilter) params.set('lowStock', 'true');
