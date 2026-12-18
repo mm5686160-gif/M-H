@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 
 export async function POST(req: NextRequest) {
   const session = await auth();
-  if (!session || !['ADMIN', 'MANAGER', 'WAREHOUSE'].includes(session.user.role ?? '')) {
+  if (!session || !['OWNER', 'MANAGER', 'WAREHOUSE'].includes(session.user.role ?? '')) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 

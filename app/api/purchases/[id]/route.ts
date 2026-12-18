@@ -185,3 +185,67 @@ export async function PUT(
     );
   }
 }
+
+export async function DELETE(
+  req: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  try {
+    const session = await auth();
+    if (!session?.user) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    if (session.user.role !== 'OWNER') {
+      return NextResponse.json(
+        { error: 'Only OWNER can delete purchase orders' },
+        { status: 403 }
+      );
+    }
+
+    const { id } = params;
+
+    const existing = await prisma.purchaseOrder.findUnique({
+      where: { id },
+      select: { id: true, poNumber: true, status: true },
+    });
+
+    if (!existing) {
+      return NextResponse.json({ error: 'Purchase Order not found' }, { status: 404 });
+    }
+
+    // Block deletion of received or in-transit POs — only DRAFT or ORDERED can be deleted
+    if (!['DRAFT', 'ORDERED'].includes(existing.status)) {
+      return NextResponse.json(
+        {
+          error: `Cannot delete a purchase order with status "${existing.status}". Only DRAFT or ORDERED purchase orders can be deleted.`,
+        },
+        { status: 422 }
+      );
+    }
+
+    await prisma.$transaction(async (tx) => {
+      // POItems are cascade-deleted via the schema onDelete: Cascade relation.
+      await tx.purchaseOrder.delete({ where: { id } });
+
+      await tx.auditLog.create({
+        data: {
+          userId: session.user.id,
+          userName: session.user.name || 'User',
+          action: 'DELETE',
+          entityType: 'PURCHASE_ORDER',
+          entityId: id,
+          beforeData: { poNumber: existing.poNumber, status: existing.status },
+        },
+      });
+    });
+
+    return NextResponse.json({ success: true });
+  } catch (error: any) {
+    console.error('Error deleting purchase order:', error);
+    return NextResponse.json(
+      { success: false, error: error.message || 'Failed to delete purchase order' },
+      { status: 500 }
+    );
+  }
+}

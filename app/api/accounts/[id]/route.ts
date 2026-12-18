@@ -52,7 +52,7 @@ export async function PATCH(
   { params }: { params: { id: string } },
 ) {
   const session = await auth();
-  if (!session || !['ADMIN', 'ACCOUNTANT'].includes(session.user.role ?? '')) {
+  if (!session || !['OWNER', 'ACCOUNTANT'].includes(session.user.role ?? '')) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 

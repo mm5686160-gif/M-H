@@ -159,6 +159,11 @@ enum EntityType {
   ACCOUNT
   PAYMENT
   SHIPMENT
+  CATEGORY
+  WAREHOUSE
+  SETTING
+  PRICE_LIST
+  EXPENSE_CATEGORY
 }
 
 // =============================================================================

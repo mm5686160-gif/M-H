@@ -64,7 +64,7 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   const session = await auth();
-  if (!session || !['ADMIN', 'ACCOUNTANT', 'MANAGER'].includes(session.user.role ?? '')) {
+  if (!session || !['OWNER', 'ACCOUNTANT', 'MANAGER'].includes(session.user.role ?? '')) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 
